@@ -131,6 +131,8 @@ function oppdater(dt){tid+=dt;if(state!=='spill')return;G.t+=dt;G.msgT-=dt;G.coo
  if(fyr.id!==null||taster.Space||(SAVE.auto&&naer&&nd<naer.r+slarken()))skyt();
  if(G.vent<=0&&G.skjold<maksSkjold())G.skjold=Math.min(maksSkjold(),G.skjold+dt*(.5+o_('lading')*.5));
  var fart=1+(G.n-1)*.055;
+ /* varsel inne i skipet, én gang per nivå */
+ if(!G.oppdragGjort&&!G.slutt&&G.drept>=Math.ceil(G.antall/2)){startOppdrag();return}
  /* nye fiender */
  G.neste-=dt;var samtidig=Math.max(2,Math.round(Math.min(8,3+Math.floor(G.n/2.5))*gr().samtidig));
  if(G.ko.length&&G.neste<=0&&G.fi.length<samtidig&&!(G.sjef&&!G.sjef.dead)){var t=G.ko.shift();nyFiende(t);if(t==='bryter'&&G.ko[0]==='bryter'){G.ko.shift();nyFiende(t)}G.neste=rnd(.7,1.5)*Math.max(.55,1-G.n*.035)}
@@ -264,7 +266,7 @@ function tegnButikk(){bakgrunn(Math.sin(tid*.1)*.3,0,NIVA[SAVE.niva]);var w=Math
   tekst(maks?'KJØPT':v.id==='rep'&&SAVE.skrog>=100?'HELT':'$ '+pris,a+w/2-5,b+174,30,maks?'#6dff8a':raad?'#ffe27a':'#8d93ad')});
  knapp(W/2-330,H-106,250,76,'MENY','#475569',function(){state='meny'});knapp(W/2-60,H-106,390,76,'NIVÅ '+SAVE.niva+'  ▶','#1f8f4a',function(){start(SAVE.niva)},36)}
 function tegn(){ui=[];x.setTransform(sk,0,0,sk,0,0);
- if(state==='meny')tegnMeny();else if(state==='velg')tegnVelg();else if(state==='butikk')tegnButikk();
+ if(state==='meny')tegnMeny();else if(state==='velg')tegnVelg();else if(state==='butikk')tegnButikk();else if(state==='oppdrag')tegnOppdrag();
  else{tegnSpill();
   if(state==='pause'){ui=[];x.fillStyle='rgba(0,0,15,.7)';x.fillRect(0,0,W,H);tekst('PAUSE',W/2,H*.28,84,'#ffe27a');knapp(W/2-170,H*.43,340,86,'FORTSETT','#1f8f4a',function(){state='spill'});knapp(W/2-170,H*.58,340,70,'LYD: '+(Lyd.paa()?'PÅ':'AV'),'#475569',function(){Lyd.bytt()},26);knapp(W/2-170,H*.71,340,70,'MENY','#4a5ab8',function(){SAVE.penger=G.startPenger;lagre();state='meny';Lyd.musikk('tittel')},28)}
   if(state==='tapt'){ui=[];x.fillStyle='rgba(25,0,0,.75)';x.fillRect(0,0,W,H);tekst('SKIPET BLE SKUTT NED',W/2,H*.26,60,'#ff8080','center',W*.9);tekst('Du beholder halvparten av pengene du tjente. Skroget er reparert.',W/2,H*.4,26,'#fff','center',W*.9);
