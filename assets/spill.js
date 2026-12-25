@@ -97,7 +97,8 @@ function skadeMal(m,d){if(m.skudd){var i=G.sk.indexOf(m.skudd);if(i>=0){G.sk.spl
   else if(!G.sjef.p.slice(0,-1).some(function(p){return p.hp>0})&&!G.sjef.aapen){G.sjef.aapen=true;si('KJERNEN ER ÅPEN!',2);Lyd.fx('alarm')}}}
 function slarken(){return(o_('dobbel')?52:26)+gr().sikte}
 function skyt(){if(state!=='spill'||G.cool>0||G.slutt)return;G.cool=.25*Math.pow(.8,o_('takt'));
- var d=1+o_('styrke'),cx=W/2,cy=H*.45,slark=slarken(),l=mal(),treff=[];
+ res();SAVE.skudd=Math.max(0,SAVE.skudd-.25);if(SAVE.skudd<=0)G.cool*=1.8;
+ var d=1+o_('styrke')+(SAVE.kanon?1:0),cx=W/2,cy=H*.45,slark=slarken(),l=mal(),treff=[];
  var sider=o_('spredning')?[0,-150,150]:[0];
  sider.forEach(function(dx){var h=null;for(var i=0;i<l.length;i++){var m=l[i];if(treff.indexOf(m)<0&&Math.hypot(m.x-cx-dx,m.y-cy)<m.r+slark){h=m;break}}if(h){treff.push(h)}
   G.str.push({x:h?h.x:cx+dx,y:h?h.y:cy,l:.12,d:!!o_('dobbel'),p:!!o_('plasma')})});
@@ -129,7 +130,7 @@ function oppdater(dt){tid+=dt;if(state!=='spill')return;G.t+=dt;G.msgT-=dt;G.coo
  var naer=null,nd=1e9;mal().forEach(function(m){var d_=Math.hypot(m.x-W/2,m.y-H*.45);if(d_<nd){nd=d_;naer=m}});
  if(SAVE.grad===0&&naer&&nd<170&&Math.abs(ix)<.5&&Math.abs(iy)<.5){G.cx+=(naer.x-W/2)/F*dt*1.8;G.cy+=(naer.y-H*.45)/F*dt*1.8}
  if(fyr.id!==null||taster.Space||(SAVE.auto&&naer&&nd<naer.r+slarken()))skyt();
- if(G.vent<=0&&G.skjold<maksSkjold())G.skjold=Math.min(maksSkjold(),G.skjold+dt*(.5+o_('lading')*.5));
+ if(G.vent<=0&&G.skjold<maksSkjold())G.skjold=Math.min(maksSkjold(),G.skjold+dt*(.5+o_('lading')*.5)*(res().drivstoff>0?1:.5));
  var fart=1+(G.n-1)*.055;
  /* varsel inne i skipet, én gang per nivå */
  if(!G.oppdragGjort&&!G.slutt&&G.drept>=Math.ceil(G.antall/2)){startOppdrag();return}
@@ -158,7 +159,7 @@ function oppdater(dt){tid+=dt;if(state!=='spill')return;G.t+=dt;G.msgT-=dt;G.coo
  G.p.forEach(function(p){p.l-=dt;if(p.ring!==undefined)p.ring+=p.vr*dt;else{p.x+=p.vx*dt;p.y+=p.vy*dt}});G.p=G.p.filter(function(p){return p.l>0});
  G.str.forEach(function(l){l.l-=dt});G.str=G.str.filter(function(l){return l.l>0});
  stein.forEach(function(r){r.a+=r.v*dt;r.rot+=r.v*8*dt});
- if(!G.ko.length&&G.sjefFerdig&&!G.sjef&&!G.fi.length&&!G.sk.length){G.slutt+=dt;if(G.slutt>1.2){var bonus=50*G.n;SAVE.penger+=bonus;G.bonus=bonus;SAVE.skrog=Math.round(G.skrog);
+ if(!G.ko.length&&G.sjefFerdig&&!G.sjef&&!G.fi.length&&!G.sk.length){G.slutt+=dt;if(G.slutt>1.2){var bonus=50*G.n;res();SAVE.drivstoff=Math.max(0,SAVE.drivstoff-15);SAVE.skjoldP=Math.round(klem(G.skjold/maksSkjold(),0,1)*100);SAVE.skuff++;gaveEliksir(2);SAVE.penger+=bonus;G.bonus=bonus;SAVE.skrog=Math.round(G.skrog);
    if(G.n>=NIVA.length-1){state='vunnet';SAVE.vunnet=true}else{state='butikk';SAVE.niva=G.n+1;SAVE.apne=Math.max(SAVE.apne,G.n+1)}SAVE.best=Math.max(SAVE.best,G.n);lagre();Lyd.fx('seier');Lyd.musikk('tittel')}}}
 /* ---------- tegning ---------- */
 var skyer={};
@@ -192,7 +193,7 @@ function lagCockpit(){cockpit.width=cv.width;cockpit.height=cv.height;var c=cock
  sti([0,H*.4,26,H*.55,70,H*.8,W*.24,H*.83,W*.34,H-104,W*.66,H-104,W*.76,H*.83,W-70,H*.8,W-26,H*.55,W,H*.4,W,H,0,H],gr(H*.6,H),'#7480a3',5,c);
  [W*.07,W*.93].forEach(function(a){sti([a-26,H*.66,a+26,H*.66,a+10,H*.76,a-10,H*.76],'#232838','#8b95b8',3,c)});
  c.strokeStyle='rgba(150,170,220,.25)';c.lineWidth=2;for(var i=0;i<6;i++){c.beginPath();c.moveTo(W*.36+i*12,H-100);c.lineTo(W*.3+i*8,H);c.moveTo(W*.64-i*12,H-100);c.lineTo(W*.7-i*8,H);c.stroke()}
- c.shadowColor='#38bdf8';c.shadowBlur=14*sk;c.strokeStyle='#67d8ff';c.lineWidth=3;c.beginPath();c.moveTo(26,H*.56);c.lineTo(70,H*.8);c.lineTo(W*.24,H*.83);c.lineTo(W*.34,H-104);c.lineTo(W*.66,H-104);c.lineTo(W*.76,H*.83);c.lineTo(W-70,H*.8);c.lineTo(W-26,H*.56);c.stroke();c.shadowBlur=0;
+ c.shadowColor=lysfarge();c.shadowBlur=14*sk;c.strokeStyle=lysfarge();c.lineWidth=3;c.beginPath();c.moveTo(26,H*.56);c.lineTo(70,H*.8);c.lineTo(W*.24,H*.83);c.lineTo(W*.34,H-104);c.lineTo(W*.66,H-104);c.lineTo(W*.76,H*.83);c.lineTo(W-70,H*.8);c.lineTo(W-26,H*.56);c.stroke();c.shadowBlur=0;
  [[W*.245-14,H-106,198,100],[W*.755-190,H-92,210,84]].forEach(function(r){c.fillStyle='rgba(4,14,32,.85)';c.strokeStyle='#4f8fd0';c.lineWidth=2;c.fillRect(r[0],r[1],r[2],r[3]);c.strokeRect(r[0],r[1],r[2],r[3])});
  [[18,H*.6],[60,H*.86],[W*.22,H*.9],[W*.13-14,30],[W*.04,H*.3]].forEach(function(p){[p,[W-p[0],p[1]]].forEach(function(n){c.beginPath();c.arc(n[0],n[1],5,0,TAU);c.fillStyle='#aab4d4';c.fill();c.fillStyle='#2a3044';c.fillRect(n[0]-4,n[1]-1,8,2)})});
  for(var i=0;i<22;i++){c.fillStyle=['#f87171','#fbbf24','#4ade80','#60a5fa'][i%4];c.fillRect(i<11?14+i*16:W-190+(i-11)*16,H-16,9,6)}}
@@ -228,6 +229,8 @@ function tegnSpill(){var L=G.L;x.save();if(G.rist>0)x.translate(rnd(-9,9),rnd(-7
  utenfor.forEach(function(e){var v=(e.a-G.cx)*1.6,d=klem(e.z/10,.12,1)*R*.92;sirk(rx+Math.sin(v)*d,ry-Math.cos(v)*d,e===G.sjef?7:e.type?4:2.5,e===G.sjef?'#ff2d55':e.type?'#ffd21f':'#ff5555')});
  /* instrumenter */
  var mx=W*.245;maaler(mx,H-66,170,klem(G.skjold/maksSkjold(),0,1),'#38bdf8','SKJOLD');maaler(mx,H-26,170,G.skrog/100,G.skrog>40?'#4ade80':'#ef4444','SKROG');
+ hode(mx+195,H-58,15,G.skjold/maksSkjold()*100);hode(mx+195,H-18,15,G.skrog);
+ res();[['SKUDD',SAVE.skudd,'#41b8ff'],['DRIVSTOFF',SAVE.drivstoff,'#35e08a']].forEach(function(m,i){var a=W*.87-190,b=40+i*40;boks(a,b,120,16,8,'rgba(0,0,0,.65)','rgba(160,180,230,.5)');if(m[1]>0)boks(a+2,b+2,Math.max(10,116*m[1]/100),12,6,m[2]);tekst(m[0],a-10,b+8,16,'#cdd8ff','right');hode(a+142,b+8,13,m[1])});
  tekst('$ '+SAVE.penger,W*.755-85,H-60,32,'#ffe27a');var igjen=G.ko.length+G.fi.filter(function(e){return e.type!=='mine'}).length;tekst('Fiender igjen: '+igjen,W*.755-85,H-24,21,'#cdd8ff');
  tekst('NIVÅ '+G.n,W/2,22,19,'#cdd8ff');
  if(G.sjef&&!G.sjef.dead){var t=0,m=0;G.sjef.p.forEach(function(p){t+=Math.max(0,p.hp);m+=p.maks});boks(W/2-220,52,440,20,10,'#000','#ff6680');boks(W/2-217,55,Math.max(12,434*t/m),14,7,'#ff2d55');tekst(G.sjef.d.n,W/2,92,26,'#ffd1da')}
@@ -237,18 +240,6 @@ function tegnSpill(){var L=G.L;x.save();if(G.rist>0)x.translate(rnd(-9,9),rnd(-7
  var k=fyrHjem();sirk(k.x,k.y,96,'rgba(60,8,8,.6)','#ff8b8b',4);sirk(k.x,k.y,fyr.id!==null?70:78,lin(k.x,k.y-78,k.x,k.y+78,'#ff7a6b','#a30f1e'),'#fff',3);tekst('SKYT',k.x,k.y,34);x.globalAlpha=1;
  knapp(W*.13+8,22,66,52,'II','rgba(60,70,120,.85)',function(){state='pause'},24)}
 function panel(a,b,w,h){boks(a,b,w,h,24,'rgba(10,14,38,.9)','rgba(150,175,255,.7)')}
-function tegnMeny(){bakgrunn(Math.sin(tid*.1)*.5,Math.sin(tid*.07)*.1,NIVA[3]);
- skip('leviatan',W*.5+Math.sin(tid*.3)*60,H*.29,.75);skip('veps',W*.16,H*.3+Math.sin(tid*1.4)*30,.9);skip('bolge',W*.84,H*.36+Math.cos(tid)*40,.9);
- tekst('STJERNESIKTET',W/2,100,104,'#ffe27a','center',W*.9);
- var fort=SAVE.apne>1||SAVE.penger>0;
- knapp(W/2-200,H*.5-30,400,96,fort?'FORTSETT  –  NIVÅ '+SAVE.niva:'START','#1f8f4a',function(){start(SAVE.niva)},38);
- if(fort){knapp(W/2-200,H*.5+84,190,70,'BUTIKK','#b7791f',function(){state='butikk';G=null},28);knapp(W/2+10,H*.5+84,190,70,'NIVÅER','#4a5ab8',function(){state='velg'},28)}
- knapp(W/2-215,H-220,210,62,'NIVÅ: '+gr().n,['#1f8f4a','#b7791f','#8a2b2b'][SAVE.grad],function(){SAVE.grad=(SAVE.grad+1)%3;lagre()},22);
- knapp(W/2+5,H-220,210,62,'AUTOSKUDD: '+(SAVE.auto?'PÅ':'AV'),'#475569',function(){SAVE.auto=!SAVE.auto;lagre()},19);
- knapp(W/2-330,H-140,210,62,'SPAK: '+(SAVE.venstre?'HØYRE':'VENSTRE'),'#475569',function(){SAVE.venstre=!SAVE.venstre;lagre()},22);
- knapp(W/2-105,H-140,210,62,'SIKTE: '+(SAVE.folsom<1?'ROLIG':SAVE.folsom>1?'RASKT':'VANLIG'),'#475569',function(){SAVE.folsom=SAVE.folsom===1?1.4:SAVE.folsom>1?.7:1;lagre()},22);
- knapp(W/2+120,H-140,210,62,'LYD: '+(Lyd.paa()?'PÅ':'AV'),'#475569',function(){Lyd.bytt()},22);
- if(SAVE.vunnet)tekst('★ GALAKSENS HELT ★',W/2,180,34,'#6dff8a')}
 var nullstillSikker=false;
 function tegnVelg(){bakgrunn(Math.sin(tid*.1)*.3,0,NIVA[1]);tekst('VELG NIVÅ',W/2,70,56,'#ffe27a');var w=Math.min(290,(W-100)/4);
  for(var i=1;i<NIVA.length;i++)(function(i){var a=W/2-2*w+((i-1)%4)*w+6,b=130+Math.floor((i-1)/4)*140,apen=i<=SAVE.apne;
@@ -264,13 +255,13 @@ function tegnButikk(){bakgrunn(Math.sin(tid*.1)*.3,0,NIVA[SAVE.niva]);var w=Math
   tekst(v.n,a+w/2-5,b+32,24,'#fff','center',w-24);var ord=v.d.split(' '),l1='',l2='';ord.forEach(function(o){if((l1+o).length<17&&!l2)l1+=o+' ';else l2+=o+' '});tekst(l1,a+w/2-5,b+74,19,'#bcc8f0','center',w-22);tekst(l2,a+w/2-5,b+100,19,'#bcc8f0','center',w-22);
   if(v.p.length>1)for(var k=0;k<v.p.length;k++)sirk(a+w/2-5-(v.p.length-1)*12+k*24,b+132,8,k<lv?'#6dff8a':'#171b33','#8b95c9',2);
   tekst(maks?'KJØPT':v.id==='rep'&&SAVE.skrog>=100?'HELT':'$ '+pris,a+w/2-5,b+174,30,maks?'#6dff8a':raad?'#ffe27a':'#8d93ad')});
- knapp(W/2-330,H-106,250,76,'MENY','#475569',function(){state='meny'});knapp(W/2-60,H-106,390,76,'NIVÅ '+SAVE.niva+'  ▶','#1f8f4a',function(){start(SAVE.niva)},36)}
+ knapp(W/2-330,H-106,250,76,'ROMMET','#475569',function(){state='meny'});knapp(W/2-60,H-106,390,76,'NIVÅ '+SAVE.niva+'  ▶','#1f8f4a',function(){start(SAVE.niva)},36)}
 function tegn(){ui=[];x.setTransform(sk,0,0,sk,0,0);
  if(state==='meny')tegnMeny();else if(state==='velg')tegnVelg();else if(state==='butikk')tegnButikk();else if(state==='oppdrag')tegnOppdrag();
  else{tegnSpill();
-  if(state==='pause'){ui=[];x.fillStyle='rgba(0,0,15,.7)';x.fillRect(0,0,W,H);tekst('PAUSE',W/2,H*.28,84,'#ffe27a');knapp(W/2-170,H*.43,340,86,'FORTSETT','#1f8f4a',function(){state='spill'});knapp(W/2-170,H*.58,340,70,'LYD: '+(Lyd.paa()?'PÅ':'AV'),'#475569',function(){Lyd.bytt()},26);knapp(W/2-170,H*.71,340,70,'MENY','#4a5ab8',function(){SAVE.penger=G.startPenger;lagre();state='meny';Lyd.musikk('tittel')},28)}
+  if(state==='pause'){ui=[];x.fillStyle='rgba(0,0,15,.7)';x.fillRect(0,0,W,H);tekst('PAUSE',W/2,H*.28,84,'#ffe27a');knapp(W/2-170,H*.43,340,86,'FORTSETT','#1f8f4a',function(){state='spill'});knapp(W/2-170,H*.58,340,70,'LYD: '+(Lyd.paa()?'PÅ':'AV'),'#475569',function(){Lyd.bytt()},26);knapp(W/2-170,H*.71,340,70,'ROMMET','#4a5ab8',function(){SAVE.penger=G.startPenger;lagre();state='meny';Lyd.musikk('tittel')},28)}
   if(state==='tapt'){ui=[];x.fillStyle='rgba(25,0,0,.75)';x.fillRect(0,0,W,H);tekst('SKIPET BLE SKUTT NED',W/2,H*.26,60,'#ff8080','center',W*.9);tekst('Du beholder halvparten av pengene du tjente. Skroget er reparert.',W/2,H*.4,26,'#fff','center',W*.9);
    knapp(W/2-340,H*.54,330,92,'PRØV IGJEN','#1f8f4a',function(){start(G.n)});knapp(W/2+10,H*.54,330,92,'VERKSTEDET','#b7791f',function(){state='butikk';G=null})}
-  if(state==='vunnet'){ui=[];x.fillStyle='rgba(0,8,20,.75)';x.fillRect(0,0,W,H);tekst('DU REDDET GALAKSEN!',W/2,H*.32,70,'#ffe27a','center',W*.9);tekst('Alle 12 nivåer er klart.',W/2,H*.47,34);knapp(W/2-160,H*.6,320,90,'MENY','#1f8f4a',function(){state='meny'})}}}
+  if(state==='vunnet'){ui=[];x.fillStyle='rgba(0,8,20,.75)';x.fillRect(0,0,W,H);tekst('DU REDDET GALAKSEN!',W/2,H*.32,70,'#ffe27a','center',W*.9);tekst('Alle 12 nivåer er klart.',W/2,H*.47,34);knapp(W/2-160,H*.6,320,90,'ROMMET','#1f8f4a',function(){state='meny'})}}}
 var sist=0;function bilde(ts){var dt=Math.min(.033,(ts-sist)/1000||0);sist=ts;oppdater(dt);tegn();requestAnimationFrame(bilde)}
 addEventListener('resize',storrelse);storrelse();Lyd.musikk('tittel');requestAnimationFrame(bilde);

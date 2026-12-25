@@ -59,7 +59,7 @@ function rorVann(rute){var v={},k=0,r=1,fra=3;while(k>=0&&k<4&&r>=0&&r<3){var q=
 function rorKobler(rute,slutt){var v=rorVann(rute);return !!v.sist&&v.sist[0]===3&&v.sist[1]===slutt&&v.sist[2]===1}
 
 function startOppdrag(){var nr=SAVE.oppNr||0;SAVE.oppNr=nr+1;lagre();var t=OPPDRAG[nr%OPPDRAG.length];O={t:t,d:null,fase:'varsel',t0:tid,lon:60+G.n*10};G.oppdragGjort=true;spak.id=fyr.id=null;spak.dx=spak.dy=0;state='oppdrag';Lyd.fx('alarm')}
-function ferdig(){if(O.fase!=='gjor')return;O.fase='ferdig';O.t0=tid;Lyd.fx('seier');SAVE.penger+=O.lon;G.tjent+=O.lon;G.skrog=Math.min(100,G.skrog+20);G.skjold=maksSkjold()}
+function ferdig(){if(O.fase!=='gjor')return;O.fase='ferdig';O.t0=tid;Lyd.fx('seier');SAVE.penger+=O.lon;G.tjent+=O.lon;G.skrog=Math.min(100,G.skrog+20);gaveEliksir(1);G.skjold=maksSkjold()}
 function tilbake(){G.sk=[];G.neste=1.5;O=null;state='spill';si('BRA JOBBET! Tilbake til kampen',2)}
 
 /* rommet sett i førsteperson */
@@ -85,5 +85,5 @@ function tegnOppdrag(){var u=tid-O.t0,t=O.t;
  rom(0);hender(t.verktoy);
  tekst(t.varsel,W/2,62,46,'#ffe27a','center',W*.9);tekst(t.info,W/2,125,28,'#fff','center',W*.92);
  t.tegn(O.d);
- if(O&&O.fase==='ferdig'){ui=[];x.fillStyle='rgba(0,20,12,.72)';x.fillRect(0,0,W,H);tekst('FIKSET!',W/2,H*.3,96,'#7dffb0');tekst('+ $'+O.lon+'   Skroget er reparert litt',W/2,H*.47,36,'#fff','center',W*.9);
+ if(O&&O.fase==='ferdig'){ui=[];x.fillStyle='rgba(0,20,12,.72)';x.fillRect(0,0,W,H);tekst('FIKSET!',W/2,H*.3,96,'#7dffb0');tekst('+ $'+O.lon+' og en eliksir til laben',W/2,H*.47,36,'#fff','center',W*.9);
   if(tid-O.t0>.6)knapp(W/2-220,H*.6,440,95,'TILBAKE TIL COCKPITEN','#1f8f4a',tilbake,30)}}
